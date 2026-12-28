@@ -187,3 +187,18 @@ label.check input { width: 20px; height: 20px; margin-top: 4px; flex-shrink: 0; 
 .slot:hover:not(:disabled) { border-color: var(--primary); }
 .slot:disabled { background: transparent; color: #b6bfce; text-decoration: line-through; cursor: not-allowed; }
 .slot.selected { background: var(--primary); color: #fff; font-weight: 700; }
+
+/* Pressed-button effect */
+.btn {
+  box-shadow: 0 4px 0 var(--primary-dark);
+  transition: background 0.2s, transform 0.08s, box-shadow 0.08s;
+}
+.btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--primary-dark);
+}
+.cal-day:active:not(:disabled),
+.slot:active:not(:disabled),
+.cal-head button:active {
+  transform: translateY(2px) scale(0.97);
+}
