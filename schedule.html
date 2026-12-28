@@ -42,7 +42,7 @@
         <p class="small">You always receive a clear written estimate before work begins. Pay in advance or when the service is completed.</p>
       </div>
 
-      <form class="schedule-form" action="https://formspree.io/f/mvkrlpzq" method="POST" id="schedule-form">
+      <form class="schedule-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" id="schedule-form">
         <input type="hidden" name="_subject" value="New appointment request">
 
         <fieldset>
@@ -64,8 +64,9 @@
 
         <fieldset>
           <legend>2. Type of service (check all that apply)</legend>
-          <label class="check"><input type="checkbox" name="services" value="diagnostic" id="svc-diagnostic"> Computer Diagnostic ($35)</label>
-          <label class="check"><input type="checkbox" name="services" value="setup" id="svc-setup"> New Computer Setup($85)</label>
+          <label class="check"><input type="checkbox" name="services" value="scam" id="svc-scam"> Scam Presentation ($20 Individual, $5 per person &ndash; group setting)</label>
+          <label class="check"><input type="checkbox" name="services" value="diagnostic" id="svc-diagnostic"> Computer Diagnostic</label>
+          <label class="check"><input type="checkbox" name="services" value="setup" id="svc-setup"> New Computer Setup</label>
           <label class="check"><input type="checkbox" name="services" value="software" id="svc-software"> Software update and installation</label>
           <label class="check"><input type="checkbox" name="services" value="malware" id="svc-malware"> Malware / Security Cleanup</label>
           <label class="check"><input type="checkbox" name="services" value="optimization" id="svc-optimization"> Computer Optimization</label>
@@ -79,12 +80,9 @@
           <div class="calendar" id="calendar" aria-label="Appointment calendar"></div>
           <input type="hidden" name="preferred_date" id="preferred_date">
           <p class="selected-date" id="selected-date">No day selected yet.</p>
-          <label for="time">Preferred time of day</label>
-          <select id="time" name="preferred_time">
-            <option>Morning</option>
-            <option>Afternoon</option>
-            <option>Evening</option>
-          </select>
+          <label>Pick a time</label>
+          <div class="slots" id="slots"><p class="small">Pick a day first to see available times.</p></div>
+          <input type="hidden" name="preferred_time" id="preferred_time">
         </fieldset>
 
         <fieldset>
@@ -110,10 +108,16 @@
   (function () {
     // ============ YOUR SETTINGS (edit these) ============
     // Days of the week you do NOT work: 0=Sunday, 1=Monday ... 6=Saturday
-    var closedWeekdays = [];
+    var closedWeekdays = [0];
     // Specific dates you are booked or unavailable. Format: "YYYY-MM-DD"
     // Example: var blockedDates = ["2027-01-05", "2027-01-12"];
     var blockedDates = [];
+    // First appointment hour and last appointment START hour (24-hour clock).
+    // 9 and 16 means appointments can start at 9:00 AM up to 4:00 PM.
+    var openHour = 9;
+    var lastStartHour = 16;
+    // Optional: block certain times on a date. Format: "YYYY-MM-DD": ["10:00 AM", "2:00 PM"]
+    var blockedTimes = {};
     // ====================================================
     function key(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
     var today = new Date(); today.setHours(0,0,0,0);
@@ -146,7 +150,33 @@
           var txt = days[selected.getDay()] + ', ' + months[selected.getMonth()] + ' ' + selected.getDate() + ', ' + selected.getFullYear();
           document.getElementById('preferred_date').value = txt;
           document.getElementById('selected-date').textContent = 'Selected: ' + txt;
+          document.getElementById('preferred_time').value = '';
           render();
+          renderSlots();
+        };
+      });
+    }
+    function hourLabel(h) {
+      var suffix = h >= 12 ? 'PM' : 'AM';
+      var hh = h % 12 === 0 ? 12 : h % 12;
+      return hh + ':00 ' + suffix;
+    }
+    function renderSlots() {
+      var box = document.getElementById('slots');
+      if (!selected) { box.innerHTML = '<p class="small">Pick a day first to see available times.</p>'; return; }
+      var taken = blockedTimes[key(selected)] || [];
+      var html = '';
+      for (var h = openHour; h <= lastStartHour; h++) {
+        var lbl = hourLabel(h);
+        var off = taken.indexOf(lbl) !== -1;
+        html += '<button type="button" class="slot" data-t="' + lbl + '"' + (off ? ' disabled' : '') + '>' + lbl + '</button>';
+      }
+      box.innerHTML = html;
+      Array.prototype.forEach.call(box.querySelectorAll('.slot'), function (b) {
+        b.onclick = function () {
+          document.getElementById('preferred_time').value = b.getAttribute('data-t');
+          Array.prototype.forEach.call(box.querySelectorAll('.slot'), function (x) { x.classList.remove('selected'); });
+          b.classList.add('selected');
         };
       });
     }
@@ -175,6 +205,7 @@
       if (!info) msg = 'Please fill in your contact details for the setting you chose.';
       else if (!anyService) msg = 'Please check at least one type of service.';
       else if (!document.getElementById('preferred_date').value) msg = 'Please pick a day on the calendar.';
+      else if (!document.getElementById('preferred_time').value) msg = 'Please pick a time.';
       err.textContent = msg;
       if (msg) e.preventDefault();
     });
