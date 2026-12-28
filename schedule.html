@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Schedule an Appointment | DakotaDigsDigital</title>
+  <meta name="description" content="Request an appointment with DakotaDigsDigital.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a href="index.html" class="logo">DakotaDigs<span>Digital</span></a>
+      <nav>
+        <a href="index.html#services">Services</a>
+        <a href="about.html">About Us</a>
+        <a href="index.html#contact">Email Us</a>
+        <a href="schedule.html" class="btn btn-small">Schedule an Appointment</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Schedule an Appointment</h1>
+      <p>Tell us what you need and pick a day. We'll confirm the date and time with a confirmation email.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container narrow-wide">
+
+      <div class="price-box">
+        <h2>Proposed Starting Prices</h2>
+        <table class="price-table">
+          <thead><tr><th>Service</th><th>Starting price</th><th>Scope / notes</th></tr></thead>
+          <tbody>
+            <tr><td>Computer diagnostic</td><td>$35</td><td>Initial assessment; waived or credited only if stated in the estimate.</td></tr>
+            <tr><td>New computer setup</td><td>$85</td><td>Initial configuration, updates, basic settings, and customer handoff.</td></tr>
+            <tr><td>Troubleshooting / repair labor</td><td>$65 per hour</td><td>Billed in agreed increments after diagnostic approval.</td></tr>
+          </tbody>
+        </table>
+        <p class="small">You always receive a clear written estimate before work begins. Pay in advance or when the service is completed.</p>
+      </div>
+
+      <form class="schedule-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" id="schedule-form">
+        <input type="hidden" name="_subject" value="New appointment request">
+
+        <fieldset>
+          <legend>1. Setting</legend>
+          <label class="check"><input type="radio" name="setting" value="Group" id="setting-group" required> Group</label>
+          <div class="reveal" id="group-fields">
+            <p class="small">Please provide the name of your group, the address where the lecture will be presented, and your email address. We will confirm the date and time with a confirmation email.</p>
+            <label for="group-info">Group name, address, and email</label>
+            <textarea id="group-info" name="group_details" rows="3"></textarea>
+          </div>
+
+          <label class="check"><input type="radio" name="setting" value="Individual" id="setting-individual"> Individual</label>
+          <div class="reveal" id="individual-fields">
+            <p class="small">Please provide your name, your address, and your email address. We will confirm the date and time with a confirmation email.</p>
+            <label for="individual-info">Your name, address, and email</label>
+            <textarea id="individual-info" name="individual_details" rows="3"></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. Type of service (check all that apply)</legend>
+          <label class="check"><input type="checkbox" name="services" value="scam" id="svc-scam"> Scam Presentation ($20 Individual, $5 per person &ndash; group setting)</label>
+          <label class="check"><input type="checkbox" name="services" value="diagnostic" id="svc-diagnostic"> Computer Diagnostic</label>
+          <label class="check"><input type="checkbox" name="services" value="setup" id="svc-setup"> New Computer Setup</label>
+          <label class="check"><input type="checkbox" name="services" value="software" id="svc-software"> Software update and installation</label>
+          <label class="check"><input type="checkbox" name="services" value="malware" id="svc-malware"> Malware / Security Cleanup</label>
+          <label class="check"><input type="checkbox" name="services" value="optimization" id="svc-optimization"> Computer Optimization</label>
+          <label class="check"><input type="checkbox" name="services" value="transfer" id="svc-transfer"> Data Transfer</label>
+          <label class="check"><input type="checkbox" name="services" value="app" id="svc-app"> Create Third Party Application</label>
+          <label class="check"><input type="checkbox" name="services" value="micro" id="svc-micro"> Micro-controller (hardware)</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. Pick a day</legend>
+          <div class="calendar" id="calendar" aria-label="Appointment calendar"></div>
+          <input type="hidden" name="preferred_date" id="preferred_date">
+          <p class="selected-date" id="selected-date">No day selected yet.</p>
+          <label for="time">Preferred time of day</label>
+          <select id="time" name="preferred_time">
+            <option>Morning</option>
+            <option>Afternoon</option>
+            <option>Evening</option>
+          </select>
+        </fieldset>
+
+        <fieldset>
+          <legend>4. Payment</legend>
+          <label class="check"><input type="radio" name="payment" value="Pay when service is completed" checked> Pay when service is completed</label>
+          <label class="check"><input type="radio" name="payment" value="Prepay"> Prepay</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>5. Comments</legend>
+          <label for="comments">Anything else we should know?</label>
+          <textarea id="comments" name="comments" rows="4"></textarea>
+        </fieldset>
+
+        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+        <p class="error" id="form-error" role="alert"></p>
+        <button type="submit" class="btn">Request Appointment</button>
+      </form>
+    </div>
+  </section>
+
+  <script>
+  (function () {
+    // ============ YOUR SETTINGS (edit these) ============
+    // Days of the week you do NOT work: 0=Sunday, 1=Monday ... 6=Saturday
+    var closedWeekdays = [0];
+    // Specific dates you are booked or unavailable. Format: "YYYY-MM-DD"
+    // Example: var blockedDates = ["2027-01-05", "2027-01-12"];
+    var blockedDates = [];
+    // ====================================================
+    function key(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+    var today = new Date(); today.setHours(0,0,0,0);
+    var view = new Date(today.getFullYear(), today.getMonth(), 1);
+    var selected = null;
+    var cal = document.getElementById('calendar');
+    var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    var days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    function render() {
+      var html = '<div class="cal-head"><button type="button" id="prev" aria-label="Previous month">&lsaquo;</button><strong>' +
+        months[view.getMonth()] + ' ' + view.getFullYear() +
+        '</strong><button type="button" id="next" aria-label="Next month">&rsaquo;</button></div><div class="cal-grid">';
+      days.forEach(function (d) { html += '<div class="cal-dow">' + d + '</div>'; });
+      var first = new Date(view.getFullYear(), view.getMonth(), 1).getDay();
+      var count = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+      for (var i = 0; i < first; i++) html += '<div></div>';
+      for (var d = 1; d <= count; d++) {
+        var date = new Date(view.getFullYear(), view.getMonth(), d);
+        var past = date < today || closedWeekdays.indexOf(date.getDay()) !== -1 || blockedDates.indexOf(key(date)) !== -1;
+        var sel = selected && date.getTime() === selected.getTime();
+        html += '<button type="button" class="cal-day' + (sel ? ' selected' : '') + '" data-d="' + d + '"' + (past ? ' disabled' : '') + '>' + d + '</button>';
+      }
+      cal.innerHTML = html + '</div>';
+      document.getElementById('prev').onclick = function () { view.setMonth(view.getMonth() - 1); render(); };
+      document.getElementById('next').onclick = function () { view.setMonth(view.getMonth() + 1); render(); };
+      Array.prototype.forEach.call(cal.querySelectorAll('.cal-day'), function (b) {
+        b.onclick = function () {
+          selected = new Date(view.getFullYear(), view.getMonth(), +b.getAttribute('data-d'));
+          var txt = days[selected.getDay()] + ', ' + months[selected.getMonth()] + ' ' + selected.getDate() + ', ' + selected.getFullYear();
+          document.getElementById('preferred_date').value = txt;
+          document.getElementById('selected-date').textContent = 'Selected: ' + txt;
+          render();
+        };
+      });
+    }
+    render();
+
+    function toggle() {
+      document.getElementById('group-fields').style.display = document.getElementById('setting-group').checked ? 'block' : 'none';
+      document.getElementById('individual-fields').style.display = document.getElementById('setting-individual').checked ? 'block' : 'none';
+    }
+    document.getElementById('setting-group').onchange = toggle;
+    document.getElementById('setting-individual').onchange = toggle;
+
+    // Pre-select from links (e.g. schedule.html?setting=group&service=scam)
+    var q = new URLSearchParams(window.location.search);
+    if (q.get('setting') === 'group') document.getElementById('setting-group').checked = true;
+    if (q.get('setting') === 'individual') document.getElementById('setting-individual').checked = true;
+    if (q.get('service')) { var s = document.getElementById('svc-' + q.get('service')); if (s) s.checked = true; }
+    toggle();
+
+    document.getElementById('schedule-form').addEventListener('submit', function (e) {
+      var err = document.getElementById('form-error');
+      var anyService = document.querySelectorAll('input[name=services]:checked').length > 0;
+      var group = document.getElementById('setting-group').checked;
+      var info = document.getElementById(group ? 'group-info' : 'individual-info').value.trim();
+      var msg = '';
+      if (!info) msg = 'Please fill in your contact details for the setting you chose.';
+      else if (!anyService) msg = 'Please check at least one type of service.';
+      else if (!document.getElementById('preferred_date').value) msg = 'Please pick a day on the calendar.';
+      err.textContent = msg;
+      if (msg) e.preventDefault();
+    });
+  })();
+  </script>
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 DakotaDigsDigital LLC. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>
