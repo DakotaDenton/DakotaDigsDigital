@@ -177,3 +177,13 @@ label.check input { width: 20px; height: 20px; margin-top: 4px; flex-shrink: 0; 
   .price-table { font-size: 0.85rem; }
   .price-table th, .price-table td { padding: 8px; }
 }
+
+/* Time slots */
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-top: 8px; }
+.slot {
+  padding: 11px 8px; border: 1px solid var(--border); background: var(--bg-alt);
+  border-radius: 8px; font: inherit; cursor: pointer; color: var(--text);
+}
+.slot:hover:not(:disabled) { border-color: var(--primary); }
+.slot:disabled { background: transparent; color: #b6bfce; text-decoration: line-through; cursor: not-allowed; }
+.slot.selected { background: var(--primary); color: #fff; font-weight: 700; }
